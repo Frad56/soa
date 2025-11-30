@@ -1,0 +1,32 @@
+security:
+    password_hashers:
+        App\Entity\User: 'auto'  # Spécifiez directement votre classe User
+    
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+    
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+        
+        main:
+            lazy: true
+            provider: app_user_provider
+            # Pas de json_login pour l'instant - on gère l'auth manuellement
+    
+    access_control:
+        - { path: ^/api/auth, roles: PUBLIC_ACCESS }
+        - { path: ^/api/products$, methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: ^/api/products, methods: [POST, PUT, DELETE], roles: ROLE_ADMIN }
+        - { path: ^/api, roles: ROLE_USER }
+
+when@test:
+    security:
+        password_hashers:
+            App\Entity\User:
+                algorithm: auto
+                cost: 4
